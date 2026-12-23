@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
+import ChatPage from './pages/ChatPage'
 import { useAuthStore } from './stores/auth'
 
 function LoadingScreen() {
@@ -26,28 +27,6 @@ function GuestOnly({ children }: { children: React.ReactNode }) {
   if (status === 'loading') return <LoadingScreen />
   if (status === 'authenticated') return <Navigate to="/" replace />
   return <>{children}</>
-}
-
-function PlaceholderChat() {
-  const user = useAuthStore((s) => s.user)
-  const logout = useAuthStore((s) => s.logout)
-  const navigate = useNavigate()
-  return (
-    <div className="boot-screen">
-      <h1>你好，{user?.display_name}</h1>
-      <p>登录成功，聊天功能开发中…</p>
-      <button
-        className="primary-button"
-        style={{ maxWidth: 160 }}
-        onClick={async () => {
-          await logout()
-          navigate('/login')
-        }}
-      >
-        退出登录
-      </button>
-    </div>
-  )
 }
 
 export default function App() {
@@ -76,13 +55,22 @@ export default function App() {
           }
         />
         <Route
-          path="/*"
+          path="/chat"
           element={
             <Protected>
-              <PlaceholderChat />
+              <ChatPage />
             </Protected>
           }
         />
+        <Route
+          path="/chat/:conversationId"
+          element={
+            <Protected>
+              <ChatPage />
+            </Protected>
+          }
+        />
+        <Route path="*" element={<Navigate to="/chat" replace />} />
       </Routes>
     </BrowserRouter>
   )
