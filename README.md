@@ -11,7 +11,7 @@
 - 联网搜索（展示搜索状态与来源）
 - Docker Compose 一键部署（前端 / 后端 / MySQL）
 
-设计文档见 [SPEC.md](./SPEC.md)，开发计划见 [PLAN.md](./PLAN.md)。
+设计文档见 [SPEC.md](./SPEC.md)，开发计划见 [PLAN.md](./PLAN.md)，提交与演示说明见 [SUBMISSION_GUIDE.md](./SUBMISSION_GUIDE.md)。
 
 ## 目录结构
 
