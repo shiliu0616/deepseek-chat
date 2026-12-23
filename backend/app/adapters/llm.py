@@ -186,8 +186,9 @@ class DeepSeekProvider(LLMProvider):
             "stream": True,
             "stream_options": {"include_usage": True},
         }
-        if request.thinking and self.settings.llm_send_thinking_param:
-            payload["thinking"] = {"type": "enabled"}
+        if self.settings.llm_send_thinking_param:
+            # DeepSeek 官方接口默认开启思考，必须显式传 disabled 才能关闭
+            payload["thinking"] = {"type": "enabled" if request.thinking else "disabled"}
         return payload
 
     @staticmethod
