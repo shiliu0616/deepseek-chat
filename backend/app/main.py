@@ -1,4 +1,5 @@
-from contextlib import asynccontextmanager
+import asyncio
+from contextlib import asynccontextmanager, suppress
 import logging
 import uuid
 
@@ -8,6 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.errors import register_exception_handlers
+from app.db.session import engine
+from app.services.chat_service import cancel_all_streams, stale_cleanup_loop
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,7 +20,17 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    yield
+    stop_event = asyncio.Event()
+    cleanup_task = asyncio.create_task(stale_cleanup_loop(stop_event))
+    try:
+        yield
+    finally:
+        cancel_all_streams()
+        stop_event.set()
+        cleanup_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await cleanup_task
+        await engine.dispose()
 
 
 def create_app() -> FastAPI:
@@ -42,8 +55,9 @@ def create_app() -> FastAPI:
         request.state.request_id = rid
         content_length = request.headers.get("content-length")
         if content_length and content_length.isdigit() and int(content_length) > 65536:
-            from app.core.errors import error_body
             from fastapi.responses import JSONResponse
+
+            from app.core.errors import error_body
 
             return JSONResponse(
                 status_code=413,
