@@ -71,6 +71,10 @@ cp .env.example .env
 
 2. 在根目录 `.env` 中填入 `LLM_API_KEY` 等配置。
 
+   - 没有 DeepSeek Key 时可以临时设置 `LLM_PROVIDER=fake` 进行演示；
+   - 联网搜索默认 `SEARCH_PROVIDER=bing`（免 Key，RSS）；也可改为 `tavily` 并填写 `SEARCH_API_KEY`；
+   - 通过 `http://localhost:8080` 访问时保持 `COOKIE_SECURE=false`；配置 HTTPS 后改为 `true`。
+
 3. 构建并启动：
 
 ```bash

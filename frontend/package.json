@@ -21,7 +21,6 @@
     "zustand": "^5.0.5"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.1",
     "@types/node": "^22.15.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

@@ -40,9 +40,23 @@ export async function parseErrorResponse(res: Response): Promise<ApiError> {
   }
 }
 
+function hasSessionIndicator(): boolean {
+  if (typeof document === 'undefined') return false
+  return document.cookie.split('; ').some((item) => item.startsWith('has_session='))
+}
+
+function clearSessionIndicator(): void {
+  if (typeof document === 'undefined') return
+  document.cookie = 'has_session=; Max-Age=0; path=/'
+}
+
 export async function refreshAccessToken(): Promise<string | null> {
   if (!refreshPromise) {
     refreshPromise = (async () => {
+      if (!hasSessionIndicator()) {
+        accessToken = null
+        return null
+      }
       try {
         const res = await fetch(`${API_BASE}/auth/refresh`, {
           method: 'POST',
@@ -50,6 +64,7 @@ export async function refreshAccessToken(): Promise<string | null> {
         })
         if (!res.ok) {
           accessToken = null
+          clearSessionIndicator()
           return null
         }
         const data = await res.json()

@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
+    cookie_secure: bool = False
 
     llm_provider: str = "deepseek"
     llm_api_base_url: str = "https://api.deepseek.com"

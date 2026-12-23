@@ -11,7 +11,7 @@ def estimate_tokens(text: str) -> int:
             cjk += 1
         else:
             other += 1
-    return cjk + max(1, other // 4)
+    return cjk + (other + 3) // 4
 
 
 def build_system_prompt(search_context: str | None = None) -> str:
