@@ -16,6 +16,7 @@ from app.services import auth_service
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 REFRESH_COOKIE_NAME = "refresh_token"
+HAS_SESSION_COOKIE_NAME = "has_session"
 REFRESH_COOKIE_PATH = f"{settings.api_v1_prefix}/auth"
 
 
@@ -27,13 +28,24 @@ def _client_info(request: Request) -> tuple[str | None, str | None]:
 
 
 def _set_refresh_cookie(response: Response, token: str) -> None:
+    max_age = settings.refresh_token_expire_days * 86400
     response.set_cookie(
         key=REFRESH_COOKIE_NAME,
         value=token,
-        max_age=settings.refresh_token_expire_days * 86400,
+        max_age=max_age,
         path=REFRESH_COOKIE_PATH,
         httponly=True,
-        secure=settings.is_production,
+        secure=settings.cookie_secure,
+        samesite="lax",
+    )
+    # 非敏感登录状态提示，供前端判断是否尝试静默刷新，避免游客首次打开出现 401 请求
+    response.set_cookie(
+        key=HAS_SESSION_COOKIE_NAME,
+        value="1",
+        max_age=max_age,
+        path="/",
+        httponly=False,
+        secure=settings.cookie_secure,
         samesite="lax",
     )
 
@@ -43,7 +55,14 @@ def _clear_refresh_cookie(response: Response) -> None:
         key=REFRESH_COOKIE_NAME,
         path=REFRESH_COOKIE_PATH,
         httponly=True,
-        secure=settings.is_production,
+        secure=settings.cookie_secure,
+        samesite="lax",
+    )
+    response.delete_cookie(
+        key=HAS_SESSION_COOKIE_NAME,
+        path="/",
+        httponly=False,
+        secure=settings.cookie_secure,
         samesite="lax",
     )
 
